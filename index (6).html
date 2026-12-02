@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ritual de Recompensas · Mundana</title>
+<meta name="description" content="Seu cartão fidelidade Mundana. A cada compra, 1 carimbo. Com 5, o mimo é seu.">
+<meta name="theme-color" content="#B2AEC3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mundana">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="https://ffutgdqhmtjmooayxyxr.supabase.co/storage/v1/object/public/publico/wallet/logo-redondo.png">
+<link rel="icon" href="https://ffutgdqhmtjmooayxyxr.supabase.co/storage/v1/object/public/publico/wallet/logo-redondo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--lavanda:#B2AEC3;--lavanda-pale:#EDEAF2;--algodao:#ECE4D9;--grafite:#383A37;--rosa:#B17A7F;--espuma:#E1C2C3;--bg:#F8F5F1;--muted:#7a756f}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--grafite);min-height:100vh;-webkit-font-smoothing:antialiased;padding:24px 18px calc(32px + env(safe-area-inset-bottom))}
+.wrap{max-width:420px;margin:0 auto}
+.topo{text-align:center;margin-bottom:22px}
+.topo img{height:46px}
+h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:34px;line-height:1.1;text-align:center;margin-bottom:8px}
+.sub{text-align:center;font-size:14px;line-height:1.6;color:var(--muted);margin-bottom:24px}
+.cartao{border-radius:24px;overflow:hidden;background:var(--lavanda);box-shadow:0 10px 30px rgba(56,58,55,.12);margin-bottom:22px}
+.cartao-topo{padding:22px 22px 18px}
+.cartao-topo .prog{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.1;color:#fff}
+.cartao-topo .ola{font-size:13px;color:rgba(255,255,255,.9);margin-bottom:4px}
+.campos{display:flex;justify-content:space-between;margin-top:18px;color:#fff}
+.campos .rot{font-size:11px;opacity:.85}
+.campos .val{font-size:17px;font-weight:600}
+.faixa{display:block;width:100%;height:auto;background:var(--algodao)}
+form{background:#fff;border-radius:20px;padding:22px;box-shadow:0 4px 16px rgba(56,58,55,.06)}
+label{display:block;font-size:12px;font-weight:600;margin:0 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid #E8E2DA;border-radius:12px;background:#fff;color:var(--grafite);margin-bottom:14px;outline:none}
+input:focus{border-color:var(--lavanda)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:inherit;font-weight:600;font-size:15px;padding:15px;border-radius:50px;border:none;cursor:pointer;text-decoration:none;transition:opacity .2s}
+.btn:disabled{opacity:.6;cursor:default}
+.btn-escuro{background:var(--grafite);color:#fff}
+.btn-claro{background:#fff;color:var(--grafite);border:1.5px solid #E8E2DA;margin-top:10px}
+.erro{color:var(--rosa);font-size:13px;min-height:18px;margin:-4px 0 10px}
+.legal{font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px;text-align:center}
+.dica{background:var(--lavanda-pale);border-radius:16px;padding:16px 18px;font-size:13px;line-height:1.6;margin-top:16px}
+.dica strong{display:block;margin-bottom:4px}
+.regras{margin-top:26px;font-size:13px;line-height:1.7;color:var(--muted);text-align:center}
+.regras b{color:var(--grafite);font-weight:600}
+.rodape{text-align:center;margin-top:28px;font-size:12px}
+.rodape a{color:var(--rosa);text-decoration:none;margin:0 8px}
+.carregando{text-align:center;padding:60px 0;color:var(--muted);font-size:14px}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topo"><img id="logo" alt="Mundana"></div>
+  <main id="app"><div class="carregando">Carregando...</div></main>
+  <div class="regras">Cada compra vale <b>1 carimbo</b>. Com <b>5 carimbos</b>, você ganha uma manteiga corporal ou um body splash. Os carimbos valem por 6 meses a partir do primeiro.</div>
+  <div class="rodape"><a href="https://mundana.com.br">Loja Mundana</a><a href="https://wa.me/5511911229191">Fale com a gente</a></div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://ffutgdqhmtjmooayxyxr.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmdXRnZHFobXRqbW9vYXl4eXhyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwMzEyNDYsImV4cCI6MjA4OTYwNzI0Nn0.reSkQscPVXQ5ntfKzgANrpe1LhtY7oFnq5i7QVAbZuI';
+const FUNC = SUPABASE_URL + '/functions/v1/fidelidade';
+const IMG = SUPABASE_URL + '/storage/v1/object/public/publico/wallet/';
+const VERSAO = '2';
+const CHAVE = 'mundana_cartao';
+
+const app = document.getElementById('app');
+document.getElementById('logo').src = IMG + 'logo-horizontal.png?v=' + VERSAO;
+
+const ehIphone = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const ehAndroid = /Android/i.test(navigator.userAgent);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+
+function codigoAtual() {
+  const c = new URLSearchParams(location.search).get('c');
+  if (c && /^[0-9a-f]{18}$/.test(c)) return c;
+  try { const s = localStorage.getItem(CHAVE); if (s && /^[0-9a-f]{18}$/.test(s)) return s; } catch (e) {}
+  return null;
+}
+function lembrar(codigo) {
+  try { localStorage.setItem(CHAVE, codigo); } catch (e) {}
+  history.replaceState(null, '', '?c=' + codigo);
+}
+
+// ---------- tela: pegue seu cartão ----------
+function telaCadastro() {
+  app.innerHTML = `
+    <h1>Seu ritual agora<br>vale mimo</h1>
+    <p class="sub">Crie seu cartão fidelidade Mundana. É grátis e leva menos de um minuto.</p>
+    <form id="form" novalidate>
+      <label for="nome">Seu nome</label>
+      <input id="nome" autocomplete="name" required>
+      <label for="zap">WhatsApp</label>
+      <input id="zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" required>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" required>
+      <div class="erro" id="erro"></div>
+      <button class="btn btn-escuro" id="enviar" type="submit">Quero meu cartão</button>
+      <p class="legal">Usamos seus dados só pra registrar seus carimbos e falar com você sobre o programa. Se já tem cartão, use o mesmo WhatsApp e e-mail pra recuperar.</p>
+    </form>`;
+  const zap = document.getElementById('zap');
+  zap.addEventListener('input', () => {
+    let d = zap.value.replace(/\D/g, '').slice(0, 11);
+    zap.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+  });
+  document.getElementById('form').addEventListener('submit', criar);
+}
+
+async function criar(ev) {
+  ev.preventDefault();
+  const erro = document.getElementById('erro');
+  const btn = document.getElementById('enviar');
+  const nome = document.getElementById('nome').value.trim();
+  const whatsapp = document.getElementById('zap').value.replace(/\D/g, '');
+  const email = document.getElementById('email').value.trim();
+  erro.textContent = '';
+  if (!nome) { erro.textContent = 'Conta pra gente seu nome'; return; }
+  if (whatsapp.length < 10 || whatsapp.length > 11) { erro.textContent = 'Confere o WhatsApp: DDD + número'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erro.textContent = 'Confere o e-mail'; return; }
+  btn.disabled = true; btn.textContent = 'Criando seu cartão...';
+  try {
+    const r = await fetch(FUNC, { method: 'POST', headers, body: JSON.stringify({ acao: 'criar', nome, whatsapp, email }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erro || 'Não deu certo agora. Tenta de novo?');
+    lembrar(d.codigo);
+    telaCartao(d, true);
+  } catch (e) {
+    erro.textContent = e.message;
+    btn.disabled = false; btn.textContent = 'Quero meu cartão';
+  }
+}
+
+// ---------- tela: meu cartão ----------
+function telaCartao(c, novo) {
+  const n = Math.max(0, Math.min(5, c.carimbos || 0));
+  const faltam = c.meta - n;
+  const validade = c.validade ? new Date(c.validade).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '6 meses após o 1º';
+  const titulo = c.completo ? 'Seu mimo está<br>te esperando' : novo ? `Prontinho,<br>${esc(c.nome)}` : `Oi, ${esc(c.nome)}`;
+  const sub = c.completo
+    ? 'Você completou o cartão! Chama a gente no WhatsApp pra escolher sua manteiga ou body splash.'
+    : n === 0 ? 'Seu cartão está criado. Na próxima compra, ele ganha o primeiro carimbo.'
+    : `Faltam ${faltam} ${faltam === 1 ? 'carimbo' : 'carimbos'} pro seu mimo.`;
+
+  const botaoWallet = c.saveUrl && !ehIphone
+    ? `<a class="btn btn-escuro" href="${esc(c.saveUrl)}" target="_blank" rel="noopener">Adicionar à Carteira do Google</a>` : '';
+  const dicaIphone = ehIphone
+    ? `<div class="dica"><strong>Deixe seu cartão sempre à mão</strong>Toque no botão de compartilhar do Safari (o quadrado com a seta) e escolha <b>Adicionar à Tela de Início</b>. Seu cartão vira um atalho no celular.</div>`
+    : (!ehAndroid ? `<div class="dica"><strong>No celular é melhor</strong>Abra este link no seu celular pra salvar o cartão. No Android ele vai pra Carteira do Google; no iPhone, vira um atalho na tela de início.</div>` : '');
+  const botaoMimo = c.completo
+    ? `<a class="btn btn-escuro" href="https://wa.me/5511911229191?text=${encodeURIComponent('Oi! Completei meu cartão do Ritual de Recompensas e quero resgatar meu mimo. Meu código é ' + c.codigo.slice(0, 6).toUpperCase())}" target="_blank" rel="noopener">Resgatar meu mimo</a>` : '';
+
+  app.innerHTML = `
+    <h1>${titulo}</h1>
+    <p class="sub">${sub}</p>
+    <div class="cartao">
+      <div class="cartao-topo">
+        <div class="ola">Ritual de Recompensas</div>
+        <div class="prog">${esc(c.nome)}</div>
+        <div class="campos">
+          <div><div class="rot">Carimbos</div><div class="val">${n} de ${c.meta}</div></div>
+          <div style="text-align:right"><div class="rot">Válido até</div><div class="val">${validade}</div></div>
+        </div>
+      </div>
+      <img class="faixa" src="${IMG}carimbos-${n}.png?v=${VERSAO}" alt="${n} de ${c.meta} carimbos">
+    </div>
+    ${botaoMimo}${botaoWallet}${dicaIphone}
+    <p class="legal">Código do cartão: <b>${esc(c.codigo.slice(0, 6).toUpperCase())}</b></p>`;
+}
+
+function telaErro(msg) {
+  app.innerHTML = `<h1>Ops</h1><p class="sub">${esc(msg)}</p><button class="btn btn-escuro" onclick="esquecer()">Criar ou recuperar meu cartão</button>`;
+}
+function esquecer() {
+  try { localStorage.removeItem(CHAVE); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+  telaCadastro();
+}
+
+// ---------- início ----------
+(async function () {
+  const codigo = codigoAtual();
+  if (!codigo) { telaCadastro(); return; }
+  try {
+    const r = await fetch(`${FUNC}?c=${codigo}`, { headers });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 404 || r.status === 400) { telaErro('Não encontramos esse cartão. Pode criar um novo ou recuperar o seu com o mesmo WhatsApp e e-mail.'); return; }
+    if (!r.ok) throw new Error();
+    lembrar(d.codigo);
+    telaCartao(d, false);
+  } catch (e) {
+    telaErro('Não conseguimos carregar seu cartão agora. Tenta de novo daqui a pouco.');
+  }
+})();
+</script>
+</body>
+</html>
